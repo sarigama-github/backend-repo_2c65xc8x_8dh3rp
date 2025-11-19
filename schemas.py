@@ -2,47 +2,49 @@
 Database Schemas
 
 Define your MongoDB collection schemas here using Pydantic models.
-These schemas are used for data validation in your application.
-
 Each Pydantic model represents a collection in your database.
-Model name is converted to lowercase for the collection name:
-- User -> "user" collection
-- Product -> "product" collection
-- BlogPost -> "blogs" collection
+Class name is lowercased to get the collection name, e.g. StudentProfile -> "studentprofile".
 """
 
-from pydantic import BaseModel, Field
-from typing import Optional
+from pydantic import BaseModel, Field, HttpUrl
+from typing import Optional, List
+from datetime import datetime
 
-# Example schemas (replace with your own):
+# --- App Schemas ---
 
+class StudentProfile(BaseModel):
+    name: str = Field(..., description="Student name")
+    grade: Optional[str] = Field(None, description="Class/Grade (e.g., 10, +2, BSc)")
+    region: Optional[str] = Field("Nepal", description="Region or city (e.g., Kathmandu)")
+    interests: Optional[List[str]] = Field(default_factory=list, description="Areas of interest")
+    theme: str = Field("mountains", description="Parallax theme: mountains | jungle | snow")
+    preferred_layers: Optional[List[str]] = Field(default_factory=list, description="Selected visual layers")
+    avatar_url: Optional[HttpUrl] = Field(None, description="Profile avatar URL")
+
+class Resource(BaseModel):
+    title: str
+    url: HttpUrl
+    category: str = Field(..., description="scholarships | exams | tutorials | news")
+    region: Optional[str] = Field("Nepal", description="Region relevance")
+    tags: Optional[List[str]] = Field(default_factory=list)
+
+class Task(BaseModel):
+    profile_name: str = Field(..., description="Associated student name")
+    title: str
+    due_date: Optional[datetime] = None
+    completed: bool = False
+
+# Example schemas kept for reference (unused directly by the app)
 class User(BaseModel):
-    """
-    Users collection schema
-    Collection name: "user" (lowercase of class name)
-    """
-    name: str = Field(..., description="Full name")
-    email: str = Field(..., description="Email address")
-    address: str = Field(..., description="Address")
-    age: Optional[int] = Field(None, ge=0, le=120, description="Age in years")
-    is_active: bool = Field(True, description="Whether user is active")
+    name: str
+    email: str
+    address: str
+    age: Optional[int] = None
+    is_active: bool = True
 
 class Product(BaseModel):
-    """
-    Products collection schema
-    Collection name: "product" (lowercase of class name)
-    """
-    title: str = Field(..., description="Product title")
-    description: Optional[str] = Field(None, description="Product description")
-    price: float = Field(..., ge=0, description="Price in dollars")
-    category: str = Field(..., description="Product category")
-    in_stock: bool = Field(True, description="Whether product is in stock")
-
-# Add your own schemas here:
-# --------------------------------------------------
-
-# Note: The Flames database viewer will automatically:
-# 1. Read these schemas from GET /schema endpoint
-# 2. Use them for document validation when creating/editing
-# 3. Handle all database operations (CRUD) directly
-# 4. You don't need to create any database endpoints!
+    title: str
+    description: Optional[str] = None
+    price: float
+    category: str
+    in_stock: bool = True
